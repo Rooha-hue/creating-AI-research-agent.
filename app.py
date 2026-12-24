@@ -11,9 +11,16 @@ st.write("Enter a topic. The agent searches the web and writes a report.")
 def get_api_key() -> str:
     """Read the key from Streamlit secrets, or ask for it in the sidebar."""
     try:
-        return st.secrets["GROQ_API_KEY"]
+        key = st.secrets["GROQ_API_KEY"]
     except (KeyError, FileNotFoundError):
-        return st.sidebar.text_input("Groq API key", type="password")
+        key = st.sidebar.text_input(
+            "Groq API key",
+            type="password",
+            placeholder="gsk_...",
+            autocomplete="new-password",  # stops the browser filling in a saved password
+            help="Paste your key, then press Enter.",
+        )
+    return str(key).strip()
 
 
 api_key = get_api_key()
@@ -21,7 +28,9 @@ topic = st.text_input("Research topic", placeholder="e.g. Solar energy in Pakist
 
 if st.button("Generate report", type="primary"):
     if not api_key:
-        st.error("Add your Groq API key in the app's Secrets or in the sidebar.")
+        st.error("No Groq API key received. Paste it in the sidebar and press Enter.")
+    elif not api_key.startswith("gsk_"):
+        st.error("That doesn't look like a Groq key. It should start with gsk_.")
     elif not topic.strip():
         st.warning("Please enter a topic first.")
     else:
